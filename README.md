@@ -4,6 +4,7 @@ This project contains 3 parts:
 1. A replica of Magic Carta from Tales of Graces f (based on the card game, Karuta: [Karuta Wikipedia Page](https://en.wikipedia.org/wiki/Karuta))
 3. Data collection for each player. Various statistics are tracked for each player in order to generate the player's behavior profile
 4. Magic Carta Solver. Given the state of the game (the player, the set of cards on the board, each card's position, etc.), predict how long it will take the player to select the target card.
+In this repository are the files needed to run the Unity project for the Magic Carta simulation. Presentation files, data analysis, and the prediction model are contained in the zip file I will submit on Canvas.
 
 ## Quick Resources:
 - [What is Karuta and How Do You Play It?](https://en.wikipedia.org/wiki/Karuta)
@@ -17,56 +18,6 @@ This project contains 3 parts:
   - When a target is correctly selected, it is removed from the board and a new target is selected. 5 Rounds are played per game)
   - 21 <= Number of Cards <= 25
 - 1 player
-
-## Data Collection
-In each round, data is collected for each player:
-### Implemented
-- session_id: unique session for each game (5 rounds)
-- player_id: unique tag for players used to generate their player profile
-- round: which round in the game (1-5)
-- target_card_id: id # for the target card
-- target_card_name: the name of the target card
-- found_target: 1 if the player found the card, 0 otherwise
-- time_to_correct: time from quote1 playing to selecting the target card (blank if the player lost the round)
-- first_move_delay: time from quote1 begin to user's first directional input
-- wrong_card_count: how many incorrect guesses this round for each player
-- wrong_card_ids: list of cards that were guessed incorrectly
-- board: all of the cards in the state and their positions/rotations
-- target_location_x: x position of the target on screen
-- target_location_y: y position of the target on screen
-- target_rotation: rotation of the target card
-- target_visibility: percentage of the target card that is visible (cards can overlap)
-- distractors (head color, age, gender)
-- Player -> Card Affinity Mapping
-  - For each card, has the player played that game?
-- distance: euclidean distance from player's cursor's starting position to the target card
-- editor: 1 if playing in the Unity Editor, 0 otherwise
-### To Do:
-- rounds_played: how many rounds has this person played?
-- num_distractors: how many distractors are on the board 
-
-## Simulation / Prediction
-Goal is to simulate a particular player's behavior by predicting how long it will take them to select the target card
-- Rolling window: more heavily weight recent performance for learning/forgetting/recency bias
-- Add random noise: hesitation, distractor effects, position of click on target, 
-- Data is combined with some noise to generate a person's score given the board and target card
-- Not sure exactly how to make predictions/simulate this yet. Still deciding what technique to use
-
-## To Do:
-- Collect data
-- Determine simulation/prediction strategy
-- Use data to create prediction engine
-- Tune prediction engine
-
-## Presentation Details:
-- Make a story board: what did you try and why?
-- Rules overview / game demo
-- This is different: it's a memory game, not a strategy game
-  - "best response" is to click the right answer
-    - show the ai that just instantly gets it right as fast as possible - not very interesting
-  - Real question for the solver is: what does a person do when they don't know the answer?
-- goal is to model real players' profiles
-- Data collection explanation
 
 ### Post-Project Features:
 - Tune card placement on board
