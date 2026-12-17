@@ -5,8 +5,9 @@ public class GamepadInput : ICursorInput
 {
     // readonly means it can only be set in the constructor
     private readonly Gamepad pad;
-    // Device rememebers which controllers belong to a player
-    public Gamepad Device => pad;
+    // Device remembers which controllers belong to a player
+    // GamepadInput:
+    InputDevice ICursorInput.Device => pad;
     private readonly string deviceName;
     public string DeviceName => deviceName;
     

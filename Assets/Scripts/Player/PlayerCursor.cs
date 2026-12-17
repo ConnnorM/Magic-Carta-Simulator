@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection.Emit;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,6 +11,7 @@ public class PlayerCursor : MonoBehaviour
     [SerializeField] private Image handImage;
     [SerializeField] private TMP_Text playerNumText;
     [SerializeField] private CanvasGroup cg;
+    [SerializeField] private CursorStyle[] cursorStyles; // P1, 2, 3, 4
     // A public getter for cg
     public CanvasGroup CG => cg;
     private RectTransform rt;
@@ -61,6 +63,7 @@ public class PlayerCursor : MonoBehaviour
         
         // Set playerNumText
         this.playerNumText.text = player.id + "P";
+        ApplyStyle(cursorStyles[Mathf.Clamp(player.id - 1, 0, cursorStyles.Length - 1)]);
     }
 
     public void Update()
@@ -156,6 +159,24 @@ public class PlayerCursor : MonoBehaviour
     public void GoToStartPosition(Vector2 startPosition)
     {
         rt.anchoredPosition = startPosition;
+    }
+
+    public void ApplyStyle(CursorStyle style)
+    {
+        handImage.sprite = style.handSprite;
+        handImage.rectTransform.pivot = style.pointerLoc;     // fingertip sits at the cursor's true position
+        // Coloring
+        playerNumText.color = style.labelColor;
+        playerNumText.enableVertexGradient = true;
+        // VertexGradient takes (topLeft, topRight, bottomLeft, bottomRight); a vertical gradient repeats top and bottom
+        playerNumText.colorGradient = new VertexGradient(style.gradientTop, style.gradientTop, style.gradientBot, style.gradientBot);
+        
+        // Place the text label in the correct spot
+        // Keep the anchors, pivot and alignment from the prefab.
+        // Only flip the side: right-hand styles keep the prefab's +X offset, left-hand styles mirror it.
+        var rt = playerNumText.rectTransform;
+        float side = style.labelOnRight ? 1f : -1f;
+        rt.anchoredPosition = new Vector2(Mathf.Abs(rt.anchoredPosition.x) * side, rt.anchoredPosition.y);
     }
     
 }

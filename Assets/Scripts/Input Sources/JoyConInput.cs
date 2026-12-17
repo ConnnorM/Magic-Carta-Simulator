@@ -9,7 +9,8 @@ public class JoyConInput : ICursorInput
     private readonly Vector2Control hat;
     private readonly List<ButtonControl> selectButtons = new List<ButtonControl>();
     private readonly float rotationDegrees;
-    public Joystick Device => joystick;
+    // JoyConInput and JoystickInput:
+    InputDevice ICursorInput.Device => joystick;
     // Stores Input type for retrieval
     public CursorInputType InputType => CursorInputType.JoyCon;
 

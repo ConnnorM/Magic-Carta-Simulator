@@ -6,7 +6,8 @@ public class KeyboardInput : ICursorInput
     // readonly means it can only be set in the constructor
     private readonly Keyboard board;
     // Device remembers which input device belong to a player
-    public Keyboard Device => board;
+    // KeyboardInput:
+    InputDevice ICursorInput.Device => board;
     // Stores Input type for retrieval
     public CursorInputType InputType => CursorInputType.Keyboard;
     

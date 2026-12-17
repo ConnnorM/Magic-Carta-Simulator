@@ -1,9 +1,6 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
 
@@ -58,6 +55,11 @@ public class Game : MonoBehaviour
     private List<CardView> hoveredViews = new List<CardView>();
     [SerializeField] private float penaltySeconds = 3f;
     [SerializeField] private List<PlayerBubble> playerBubbles = new List<PlayerBubble>();
+    
+    
+    // Lobby Stuff
+    private List<PlayerSlot> playerSlots = new List<PlayerSlot>();
+    [SerializeField] private Lobby lobby;
 
     [SerializeField] private Vector2[] cursorStartPositions =
     {
@@ -88,7 +90,9 @@ public class Game : MonoBehaviour
         yesOption.Chosen += OnQuitYes;
         noOption.Chosen += OnQuitNo;
         // OpenMainMenu();
-        OpenGameplay();
+        // OpenGameplay();
+        lobby.Finished += OnLobbyFinished;
+        lobby.Open();                         // was: OpenGameplay();
     }
 
     void Awake()
@@ -101,11 +105,12 @@ public class Game : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        // REMOVED: NO MORE MOUSE GAMEPLAY
         // If a cursor exists and we have a mouse, AND the mouse moved in the last frame, move the cursor
-        if (cursors.Count > 0 && Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 0f)
-        {
-            cursors[0].MoveToScreenPoint(Mouse.current.position.ReadValue());
-        }
+        // if (cursors.Count > 0 && Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 0f)
+        // {
+        //     cursors[0].MoveToScreenPoint(Mouse.current.position.ReadValue());
+        // }
 
         // If the menu is open, don't look at cards. Just handle the menu
         if (menuOpen)
@@ -167,27 +172,15 @@ public class Game : MonoBehaviour
         // Set up players
         if (players.Count == 0)
         {
-            // Make a new player and add to the list of players
-            Player p1 = new Player(1, "Connor");
-            players.Add(p1);
-            // Set up the player bubble
-            if (playerBubbles.Count > 0)
+            // Hard code one slot until the lobby exists
+            if (playerSlots.Count == 0)
             {
-                // Connect the player to a bubble
-                playerBubbles[0].Bind(p1);
+                playerSlots.Add(new PlayerSlot(1, "Connor", CursorInputFactory.Create(Keyboard.current)));
             }
-            
-            // Add a null entry in HoveredViews since the player isn't hovering anything
-            hoveredViews.Add(null);
-            // Add a hover overlay to our list per player
-            playerOverlays.Add(Instantiate(hoverOverlayPrefab, hoverOverlayParent));
-            
-            // Instantiate a new cursor
-            PlayerCursor cursor = Instantiate(cursorPrefab, cursorParent);
-            // Give the cursor its player
-            cursor.Init(p1, cursorParent, CreateInputForPlayer());
-            // Add the cursor to the list of cursors
-            cursors.Add(cursor);
+            foreach (PlayerSlot playerSlot in playerSlots)
+            {
+                AddPlayer(playerSlot);
+            }
         }
         
         // Reset all the cursors to starting position
@@ -384,7 +377,8 @@ public class Game : MonoBehaviour
             CardView view = Instantiate(cardPrefab, cardParent);
             currentViews.Add(view);
             // Register Game's OnCardClicked method as a subscriber to CardView view's OnCardClicked event, Clicked
-            view.Clicked += HandleCardClicked;
+            // REMOVED: NO MORE MOUSE
+            // view.Clicked += HandleCardClicked;
             float angle = Random.Range(0, 360);
             view.Place(cardPositions[i], angle);
             // Call init to set the cards's values and spawn it
@@ -470,10 +464,10 @@ public class Game : MonoBehaviour
     }
     
     // HandleCardSelected but for mouse clicks
-    private void HandleCardClicked(CardView clickedView, PointerEventData eventData)
-    {
-        HandleCardSelected(players[0], clickedView, eventData.position);
-    }
+    // private void HandleCardClicked(CardView clickedView, PointerEventData eventData)
+    // {
+    //     HandleCardSelected(players[0], clickedView, eventData.position);
+    // }
 
     private List<Vector2> GenerateAllCardPositions()
     {
@@ -682,17 +676,43 @@ public class Game : MonoBehaviour
         isRestarting = false;
     }
 
-    private ICursorInput CreateInputForPlayer()
+    // private ICursorInput CreateInputForPlayer()
+    // {
+    //     foreach (Joystick js in Joystick.all)
+    //     {
+    //         if (js.displayName.Contains("Joy-Con"))
+    //         {
+    //             return new JoyConInput(js, new[] {"trigger", "button2", "button3", "button4"}, 0f);
+    //         }
+    //     }
+    //     // No Joy-Con detected, so use keyboard
+    //     return new KeyboardInput(Keyboard.current);
+    // }
+
+    private void AddPlayer(PlayerSlot slot)
     {
-        foreach (Joystick js in Joystick.all)
+        int index = players.Count;
+        // Make a new player and add to the list of players
+        Player player = new Player(slot.Id, slot.Name);
+        players.Add(player);
+        // Set up the player bubble
+        if (index < playerBubbles.Count)
         {
-            if (js.displayName.Contains("Joy-Con"))
-            {
-                return new JoyConInput(js, new[] {"trigger", "button2", "button3", "button4"}, 0f);
-            }
+            // Connect the player to a bubble
+            playerBubbles[index].Bind(player);
         }
-        // No Joy-Con detected, so use keyboard
-        return new KeyboardInput(Keyboard.current);
+            
+        // Add a null entry in HoveredViews since the player isn't hovering anything
+        hoveredViews.Add(null);
+        // Add a hover overlay to our list per player
+        playerOverlays.Add(Instantiate(hoverOverlayPrefab, hoverOverlayParent));
+            
+        // Instantiate a new cursor
+        PlayerCursor cursor = Instantiate(cursorPrefab, cursorParent);
+        // Give the cursor its player
+        cursor.Init(player, cursorParent, slot.Input);
+        // Add the cursor to the list of cursors
+        cursors.Add(cursor);
     }
 
     // Returns the fraction (0 to 1) of the target card's area that isn't covered by cards drawn above it.
@@ -758,6 +778,12 @@ public class Game : MonoBehaviour
 
         // Visible fraction = 1 minus the covered fraction
         return 1f - (float)covered / (samplesX * samplesY);
+    }
+    
+    private void OnLobbyFinished(List<PlayerSlot> joined)
+    {
+        playerSlots = joined;                       // the list the lobby filled in
+        OpenGameplay();                       // AddPlayer builds the real players from it
     }
     
 }

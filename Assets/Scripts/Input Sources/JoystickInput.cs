@@ -7,7 +7,8 @@ public class JoystickInput : ICursorInput
     // readonly means it can only be set in the constructor
     private readonly Joystick joystick;
     // Device remembers which controllers belong to a player
-    public Joystick Device => joystick;
+    // JoyConInput and JoystickInput:
+    InputDevice ICursorInput.Device => joystick;
     // Stores Input type for retrieval
     public CursorInputType InputType => CursorInputType.Joystick;
     

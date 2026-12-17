@@ -4,6 +4,5 @@ public enum CursorInputType
         Keyboard,
         Gamepad,
         JoyCon,
-        Joystick,
-        Mouse
+        Joystick
 }
