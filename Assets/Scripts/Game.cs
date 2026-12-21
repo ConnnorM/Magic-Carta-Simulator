@@ -19,9 +19,8 @@ public class Game : MonoBehaviour
     [SerializeField] private AudioManager audioManager;
     
     private List<Vector2> cardPositions;
-    private string mode = "Easy";
-    private int cardsOnBoard = 25;
-    private int totalCardsInRound = 5;
+    private static int cardsOnBoard = 25;
+    private int totalCardsInRound = cardsOnBoard;
     private int round = 0;
     private Card targetCard = null;
     private Deck deck;
@@ -54,8 +53,8 @@ public class Game : MonoBehaviour
     private List<PlayerCursor> cursors = new List<PlayerCursor>();
     private List<CardView> hoveredViews = new List<CardView>();
     [SerializeField] private float penaltySeconds = 3f;
+    [SerializeField] private BubbleSlot[] bubbleSlots;
     [SerializeField] private List<PlayerBubble> playerBubbles = new List<PlayerBubble>();
-    
     
     // Lobby Stuff
     private List<PlayerSlot> playerSlots = new List<PlayerSlot>();
@@ -74,7 +73,10 @@ public class Game : MonoBehaviour
     private Camera uiCamera;
     
     // Points/winning stuff
-    private Player winner = null;
+    [SerializeField] private GameModes gameMode = GameModes.FirstToPoints;
+    [SerializeField] private int pointsToWin = 300;
+    private Player roundWinner = null;
+    private Player gameWinner = null;
     
     // Quit menu stuff
     [SerializeField] private MenuOption yesOption;
@@ -89,17 +91,19 @@ public class Game : MonoBehaviour
         // Subscribe to quit menu events
         yesOption.Chosen += OnQuitYes;
         noOption.Chosen += OnQuitNo;
-        // OpenMainMenu();
-        // OpenGameplay();
+        // Title screen leads into lobby eventually
+        // OpenTitleScreen();
         lobby.Finished += OnLobbyFinished;
-        lobby.Open();                         // was: OpenGameplay();
+        // Lobby/settings lead into gameplay
+        lobby.Open();
+        OpenSettings();
     }
 
     void Awake()
     {
         // Trying to fix some lag and crashing
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = 60;   // try 30 if it still runs hot
+        Application.targetFrameRate = 60;
     }
 
     // Update is called once per frame
@@ -132,21 +136,21 @@ public class Game : MonoBehaviour
         }
     }
 
-    public void OpenMainMenu()
+    public void OpenTitleScreen()
     {
         Cursor.visible = true;
-        UI.ShowMainMenuCG();
-        UI.HideSelectModeCG();
+        UI.ShowTitleScreenCG();
+        UI.HideSettingsCG();
         UI.HideGameplayCG();
         UI.HideResultCG();
         UI.HideGameOverCG();
     }
     
-    public void OpenSelectMode()
+    public void OpenSettings()
     {
         Cursor.visible = true;
-        UI.HideMainMenuCG();
-        UI.ShowSelectModeCG();
+        UI.HideTitleScreenCG();
+        UI.ShowSettingsCG();
         UI.HideGameplayCG();
         UI.HideResultCG();
         UI.HideGameOverCG();
@@ -156,8 +160,8 @@ public class Game : MonoBehaviour
     {
         // Hide the operating system's mouse icon so only the hand represents the cursor
         Cursor.visible = false;
-        UI.HideMainMenuCG();
-        UI.HideSelectModeCG();
+        UI.HideTitleScreenCG();
+        UI.HideSettingsCG();
         UI.ShowGameplayCG();
         UI.HideResultCG();
         UI.HideGameOverCG();
@@ -175,7 +179,8 @@ public class Game : MonoBehaviour
             // Hard code one slot until the lobby exists
             if (playerSlots.Count == 0)
             {
-                playerSlots.Add(new PlayerSlot(1, "Connor", CursorInputFactory.Create(Keyboard.current)));
+                playerSlots.Add(new PlayerSlot(1, "Keyboard", CursorInputFactory.Create(Keyboard.current)));
+                Debug.LogError("OpenGameplay called with no player slots. The lobby didn't hand any over.");
             }
             foreach (PlayerSlot playerSlot in playerSlots)
             {
@@ -226,14 +231,16 @@ public class Game : MonoBehaviour
         yield return StartCoroutine(ShowReadyGo());
         
         // MAIN GAMEPLAY LOOP CONTROL: play rounds until condition is met
-        while (round < totalCardsInRound)
+        while (!IsGameOver())
         {
             targetCard = board[targetIndices[round]];
             // Waits until a round has finished
             yield return StartCoroutine(PlayRound());
             round++;
         }
-        // Full game is over!
+        // Full game is over! Determine the winner
+        gameWinner = DetermineGameWinner();
+        
         UI.GameOverCG.alpha = 0f;
         UI.ShowGameOverCG();
         yield return StartCoroutine(UI.FadeCG(0.2f, UI.GameOverCG, 0, 1));
@@ -300,7 +307,7 @@ public class Game : MonoBehaviour
         
         // Fade in the full result: card image, text1 + text2, play voice2 and don't move on till voice2 finishes
         UI.ResultCG.alpha = 0f;
-        UI.ShowResultCG(targetCard, ScoreManager.GetBasePoints(round + 1), ScoreManager.GetStreakPoints(round + 1, winner.streak));
+        UI.ShowResultCG(targetCard, ScoreManager.GetBasePoints(round + 1), ScoreManager.GetStreakPoints(round + 1, roundWinner.streak));
         // Start the cursor fade-out first and disable them
         SetFrozenCursors(true);
         StartCoroutine(FadeCursors(1, 0, 0.2f));
@@ -419,10 +426,10 @@ public class Game : MonoBehaviour
             roundInProgress = false;
             hoverEnabled = false;
             // Set the round winner and handle data collection + scoring
-            winner = player;
-            winner.DataCollector.OnFoundTarget(cursors[players.IndexOf(winner)].AnchoredPosition);
+            roundWinner = player;
+            roundWinner.DataCollector.OnFoundTarget(cursors[players.IndexOf(roundWinner)].AnchoredPosition);
             // reset other's streaks
-            winner.IncreaseStreak();
+            roundWinner.IncreaseStreak();
             foreach (Player p in players)
             {
                 if (p != player)
@@ -431,8 +438,8 @@ public class Game : MonoBehaviour
                 }
             }
             // Add 1 here since round starts at 0. Everything in ScoreManager assumes correct round number
-            int points = ScoreManager.GetTotalPoints(round + 1, winner.streak);
-            winner.AddPoints(points);
+            int points = ScoreManager.GetTotalPoints(round + 1, roundWinner.streak);
+            roundWinner.AddPoints(points);
             // Update points on the bubble and streak right away
             RefreshPlayerBubbles();
 
@@ -483,7 +490,7 @@ public class Game : MonoBehaviour
         // Get the size of the cards
         RectTransform cardArea = (RectTransform)cardPrefab.transform;
         float cardHalfWidth = cardArea.rect.width / 2;
-        float cardHalfHeight = cardArea.rect.height / 2;
+        // float cardHalfHeight = cardArea.rect.height / 2;
         
         // Define the X and Y boundaries for spawn locations
         // This way just keeps all the cards inside the screen
@@ -661,7 +668,8 @@ public class Game : MonoBehaviour
         round = 0;
         targetCard = null;
         targetView = null;
-        winner = null;
+        roundWinner = null;
+        gameWinner = null;
         board.Clear();
         foreach (Player player in players)
         {
@@ -691,15 +699,18 @@ public class Game : MonoBehaviour
 
     private void AddPlayer(PlayerSlot slot)
     {
-        int index = players.Count;
         // Make a new player and add to the list of players
         Player player = new Player(slot.Id, slot.Name);
         players.Add(player);
+        
         // Set up the player bubble
-        if (index < playerBubbles.Count)
+        int bubbleIndex = slot.Id - 1;
+        if (bubbleIndex >= 0 && bubbleIndex < bubbleSlots.Length)
         {
+            PlayerBubble bubble = Instantiate(bubbleSlots[bubbleIndex].bubblePrefab, bubbleSlots[bubbleIndex].anchorPoint);
             // Connect the player to a bubble
-            playerBubbles[index].Bind(player);
+            bubble.Bind(player);
+            playerBubbles.Add(bubble);
         }
             
         // Add a null entry in HoveredViews since the player isn't hovering anything
@@ -785,5 +796,44 @@ public class Game : MonoBehaviour
         playerSlots = joined;                       // the list the lobby filled in
         OpenGameplay();                       // AddPlayer builds the real players from it
     }
-    
+
+    private bool IsGameOver()
+    {
+        switch (gameMode)
+        {
+            case GameModes.AllCards:
+                return round >= totalCardsInRound;
+            case GameModes.FirstToPoints:
+                // First, handle running out of cards on the board
+                if (round >= board.Count)
+                {
+                    return true;
+                }
+                // If someone has enough points, end the game
+                foreach (Player p in players)
+                {
+                    if (p.points >= pointsToWin)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    // Returns the player with the most points once the game is over
+    private Player DetermineGameWinner()
+    {
+        Player top = players[0];
+        foreach (Player p in players)
+        {
+            if (p.points >= top.points)
+            {
+                top = p;
+            }
+        }
+        return top;
+    }
 }

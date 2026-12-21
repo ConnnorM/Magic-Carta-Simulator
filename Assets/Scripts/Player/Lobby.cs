@@ -32,13 +32,40 @@ public class Lobby : MonoBehaviour
     {
         isOpen = true;
         StartListeningForJoins();
-        // show the lobby UI
+    }
+
+    public void Close()
+    {
+        isOpen = false;
+        StopListeningForJoins();
+    }
+
+    public void FinalizeLobby()
+    {
+        if (slots.Count == 0) return;
+        foreach (PlayerSlot ps in slots)
+        {
+            // Assign default names
+            ps.Name ??= $"Player {ps.Id}";
+            // Destroy the temporary lobby cursors
+            if (ps.LobbyCursor != null)
+            {
+                Destroy(ps.LobbyCursor.gameObject);
+            }
+            // set to null after destroying
+            ps.LobbyCursor = null;
+        }
+        // Shut down the event listener
+        Close();
+        // Distribute slots in correct order of player number
+        Finished?.Invoke(slots.OrderBy(s => s.Id).ToList());
+        
     }
 
     private void Update()
     {
-        if (!isOpen) return;      // does nothing during gameplay
-        UpdateLobby();
+        if (!isOpen) return;      
+        // UpdateLobby();
     }
     
     private void OnAnyButtonPressed(InputControl control)
@@ -52,10 +79,10 @@ public class Lobby : MonoBehaviour
         JoinLobby(input);   // makes the slot (Id = slots.Count + 1, Name = null) and spawns its lobby cursor
     }
     
-    private void UpdateLobby()
-    {
-        
-    }
+    // private void UpdateLobby()
+    // {
+    //     
+    // }
 
     private void JoinLobby(ICursorInput input)
     {

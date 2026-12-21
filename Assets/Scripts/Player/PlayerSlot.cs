@@ -4,7 +4,7 @@ public class PlayerSlot
         public string Name { get; set; }
         public ICursorInput Input { get; }
         public PlayerCursor LobbyCursor { get; set; }    // the hand shown on the lobby screen
-        public int JoinedFrame { get; set; }             // used in 3c to ignore the press that joined
+        public int JoinedFrame { get; set; }           
 
         public PlayerSlot(int id, string name, ICursorInput input)
         {

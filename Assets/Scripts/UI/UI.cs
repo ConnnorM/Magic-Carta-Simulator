@@ -7,8 +7,8 @@ using UnityEngine.UI;
 public class UI : MonoBehaviour
 {
     // CG -> CanvasGroup
-    public CanvasGroup MainMenuCG;
-    public CanvasGroup SelectModeCG;
+    public CanvasGroup TitleScreenCG;
+    public CanvasGroup SettingsCG;
     public CanvasGroup GameplayCG;
     public CanvasGroup ReadyGoCG;
     [SerializeField] private TMP_Text QuoteText;
@@ -27,24 +27,24 @@ public class UI : MonoBehaviour
     public CanvasGroup QuitMenuCG;
     public CanvasGroup BlackoutCG;
 
-    public void ShowMainMenuCG()
+    public void ShowTitleScreenCG()
     {
-        CanvasGroupDisplayer.Show(MainMenuCG);
+        CanvasGroupDisplayer.Show(TitleScreenCG);
     }
     
-    public void HideMainMenuCG()
+    public void HideTitleScreenCG()
     {
-        CanvasGroupDisplayer.Hide(MainMenuCG);
+        CanvasGroupDisplayer.Hide(TitleScreenCG);
     }
     
-    public void ShowSelectModeCG()
+    public void ShowSettingsCG()
     {
-        CanvasGroupDisplayer.Show(SelectModeCG);
+        CanvasGroupDisplayer.Show(SettingsCG);
     }
     
-    public void HideSelectModeCG()
+    public void HideSettingsCG()
     {
-        CanvasGroupDisplayer.Hide(SelectModeCG);
+        CanvasGroupDisplayer.Hide(SettingsCG);
     }
     
     public void ShowGameplayCG()
