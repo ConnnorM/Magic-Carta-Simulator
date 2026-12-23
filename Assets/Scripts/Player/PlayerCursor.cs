@@ -12,6 +12,8 @@ public class PlayerCursor : MonoBehaviour
     [SerializeField] private TMP_Text playerNumText;
     [SerializeField] private CanvasGroup cg;
     [SerializeField] private CursorStyle[] cursorStyles; // P1, 2, 3, 4
+    public CursorStyle Style { get; private set; }
+    
     // A public getter for cg
     public CanvasGroup CG => cg;
     private RectTransform rt;
@@ -163,13 +165,10 @@ public class PlayerCursor : MonoBehaviour
 
     public void ApplyStyle(CursorStyle style)
     {
+        Style = style;
         handImage.sprite = style.handSprite;
         handImage.rectTransform.pivot = style.pointerLoc;     // fingertip sits at the cursor's true position
-        // Coloring
-        playerNumText.color = style.labelColor;
-        playerNumText.enableVertexGradient = true;
-        // VertexGradient takes (topLeft, topRight, bottomLeft, bottomRight); a vertical gradient repeats top and bottom
-        playerNumText.colorGradient = new VertexGradient(style.gradientTop, style.gradientTop, style.gradientBot, style.gradientBot);
+        style.ApplyLabelColors(playerNumText);
         
         // Place the text label in the correct spot
         // Keep the anchors, pivot and alignment from the prefab.

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
+using System.Linq;
+using TMPro;
 
 public class Game : MonoBehaviour
 {
@@ -45,6 +47,18 @@ public class Game : MonoBehaviour
     [SerializeField] private RectTransform hoverOverlayParent;
     private List<HoverOverlay> playerOverlays = new List<HoverOverlay>();
     private bool hoverEnabled = false;
+    private List<int> hoverStamps = new List<int>(); // tracks when each player started hovering
+    private int hoverCounter;
+    // For 1-4 players on one card, tracks who owns each slice going clockwise from top (0 is first to hover)
+    // Hover1 gets left and upper, Hover2 gets right and upper, Hover3/4 get bottom and left/right respectively
+    private static readonly int[][] clockwiseRanks =
+    {
+        null,
+        new[] { 0 },
+        new[] { 1, 0 },
+        new[] { 1, 2, 0 },
+        new[] { 1, 3, 2, 0 },
+    };
     
     // Cursor Stuff
     [SerializeField] private PlayerCursor cursorPrefab;
@@ -62,10 +76,10 @@ public class Game : MonoBehaviour
 
     [SerializeField] private Vector2[] cursorStartPositions =
     {
-        new Vector2(-150f, 50f),
-        new Vector2(150f, 50f),
-        new Vector2(-150f, -50f),
-        new Vector2(150f, -50f),
+        new Vector2(150f, 150f),
+        new Vector2(-150f, -150f),
+        new Vector2(150f, -150f),
+        new Vector2(-150f, 150f),
 
     };
     
@@ -76,7 +90,7 @@ public class Game : MonoBehaviour
     [SerializeField] private GameModes gameMode = GameModes.FirstToPoints;
     [SerializeField] private int pointsToWin = 300;
     private Player roundWinner = null;
-    private Player gameWinner = null;
+    private int gameWinnerIndex = -1;
     
     // Quit menu stuff
     [SerializeField] private MenuOption yesOption;
@@ -134,6 +148,11 @@ public class Game : MonoBehaviour
             if (cursors[i].SelectPressedThisFrame && under != null)
                 HandleCardSelected(players[i], under, cursors[i].ScreenPosition);
         }
+        
+        // TESTING MULTIPLE PLAYERS: move everyone to same cards w/ y
+        if (Keyboard.current != null && Keyboard.current.yKey.isPressed && currentViews.Count > 1)
+            for (int i = 0; i < players.Count; i++)
+                SetHover(i, currentViews[i < 3 ? 0 : 1]);
     }
 
     public void OpenTitleScreen()
@@ -239,10 +258,10 @@ public class Game : MonoBehaviour
             round++;
         }
         // Full game is over! Determine the winner
-        gameWinner = DetermineGameWinner();
+        gameWinnerIndex = DetermineGameWinner();
         
         UI.GameOverCG.alpha = 0f;
-        UI.ShowGameOverCG();
+        UI.ShowGameOverCG(players[gameWinnerIndex].name, cursors[gameWinnerIndex].Style);
         yield return StartCoroutine(UI.FadeCG(0.2f, UI.GameOverCG, 0, 1));
         audioManager.PlaySoundEffect(Sfx.YouWin);
         yield return new WaitWhile(() => audioManager.IsSfxPlaying);
@@ -275,13 +294,11 @@ public class Game : MonoBehaviour
         // Officially start the round
         roundInProgress = true;
         hoverEnabled = true;
+        
         // Reset all the playerOverlays and start data collection
-        for (int i = 0; i < playerOverlays.Count; i++)
+        RefreshHoverOverlays();
+        for (int i = 0; i < players.Count; i++)
         {
-            if (hoveredViews[i] != null)
-            {
-                playerOverlays[i].Show(hoveredViews[i]);
-            }
             players[i].DataCollector.RoundStart(cursors[i].AnchoredPosition, round + 1, targetCard, cursors[i].InputType, targetVisibility);
         }
 
@@ -312,9 +329,18 @@ public class Game : MonoBehaviour
         SetFrozenCursors(true);
         StartCoroutine(FadeCursors(1, 0, 0.2f));
         yield return StartCoroutine(UI.FadeCG(0.2f, UI.ResultCG, 0, 1));
-        
-        
+        // Play voice2
         audioManager.PlayVoice(targetCard.voice2);
+        
+        // Update points!
+        // Add 1 here since round starts at 0. Everything in ScoreManager assumes correct round number
+        int points = ScoreManager.GetTotalPoints(round + 1, roundWinner.streak);
+        // Update streak(s) right away
+        RefreshPlayerBubbles(); 
+        // Animate points counting up
+        roundWinner.AddPoints(points);
+        playerBubbles[players.IndexOf(roundWinner)].AnimatePoints(1.4f);              // displayed score counts up over X seconds
+        
         // Wait one frame to give time for everything to load
         yield return null;
         yield return new WaitWhile(() => audioManager.IsVoicePlaying);
@@ -437,12 +463,6 @@ public class Game : MonoBehaviour
                     p.ResetStreak();
                 }
             }
-            // Add 1 here since round starts at 0. Everything in ScoreManager assumes correct round number
-            int points = ScoreManager.GetTotalPoints(round + 1, roundWinner.streak);
-            roundWinner.AddPoints(points);
-            // Update points on the bubble and streak right away
-            RefreshPlayerBubbles();
-
         }
         // Pointer selected the incorrect card
         else
@@ -546,16 +566,36 @@ public class Game : MonoBehaviour
         }
         return true;
     }
-
+    
     private void SetHover(int playerIndex, CardView view)
     {
+        if (hoveredViews[playerIndex] == view) return;   // same card as last frame: keep the old stamp, skip the refresh
+
         hoveredViews[playerIndex] = view;
-        if (!hoverEnabled || view == null)
+        if (view != null) hoverStamps[playerIndex] = ++hoverCounter;   // stamp only when a player arrives on a new card
+        RefreshHoverOverlays();
+    }
+    
+    private void RefreshHoverOverlays()
+    {
+        foreach (HoverOverlay overlay in playerOverlays) overlay.Hide();
+        if (!hoverEnabled) return;
+
+        // Group the players by the card they are hovering
+        foreach (var group in Enumerable.Range(0, players.Count)
+                     .Where(i => hoveredViews[i] != null)
+                     .GroupBy(i => hoveredViews[i]))
         {
-            playerOverlays[playerIndex].Hide();
-            return;
+            List<int> hoverers = group.OrderBy(i => hoverStamps[i]).ToList();   // earliest hover first
+            int n = hoverers.Count;
+
+            // Slice k covers k/n to (k+1)/n of the circle. Draw the biggest fill first so smaller ones sit on top.
+            for (int k = n - 1; k >= 0; k--)
+            {
+                int player = hoverers[clockwiseRanks[n][k]];
+                playerOverlays[player].Show(group.Key, (k + 1f) / n, k == n - 1);   // only the full-circle overlay shows the ghost
+            }
         }
-        playerOverlays[playerIndex].Show(view);
     }
 
     // Freezes/unfreezes all cursors
@@ -590,7 +630,11 @@ public class Game : MonoBehaviour
 
     private void RefreshPlayerBubbles()
     {
-        foreach (PlayerBubble bubble in playerBubbles) bubble.Refresh();
+        foreach (PlayerBubble bubble in playerBubbles)
+        {
+            bubble.Refresh();
+            bubble.SnapPoints();
+        }
     }
 
     public void UpdateMenu()
@@ -669,7 +713,7 @@ public class Game : MonoBehaviour
         targetCard = null;
         targetView = null;
         roundWinner = null;
-        gameWinner = null;
+        gameWinnerIndex = -1;
         board.Clear();
         foreach (Player player in players)
         {
@@ -713,17 +757,19 @@ public class Game : MonoBehaviour
             playerBubbles.Add(bubble);
         }
             
-        // Add a null entry in HoveredViews since the player isn't hovering anything
-        hoveredViews.Add(null);
-        // Add a hover overlay to our list per player
-        playerOverlays.Add(Instantiate(hoverOverlayPrefab, hoverOverlayParent));
-            
         // Instantiate a new cursor
         PlayerCursor cursor = Instantiate(cursorPrefab, cursorParent);
         // Give the cursor its player
         cursor.Init(player, cursorParent, slot.Input);
         // Add the cursor to the list of cursors
         cursors.Add(cursor);
+        
+        // Per-player hover bookkeeping (these lists must stay parallel to players)
+        hoveredViews.Add(null);
+        hoverStamps.Add(0);
+        HoverOverlay overlay = Instantiate(hoverOverlayPrefab, hoverOverlayParent);
+        overlay.SetBorderSprite(cursor.Style.hoverBorderSprite);
+        playerOverlays.Add(overlay);
     }
 
     // Returns the fraction (0 to 1) of the target card's area that isn't covered by cards drawn above it.
@@ -794,6 +840,11 @@ public class Game : MonoBehaviour
     private void OnLobbyFinished(List<PlayerSlot> joined)
     {
         playerSlots = joined;                       // the list the lobby filled in
+        
+        // TESTING MULTIPLE PLAYERS:
+        while (playerSlots.Count < 4)
+            playerSlots.Add(new PlayerSlot(playerSlots.Count + 1, "Test" + (playerSlots.Count + 1), new KeyboardInput(Keyboard.current)));
+
         OpenGameplay();                       // AddPlayer builds the real players from it
     }
 
@@ -823,17 +874,17 @@ public class Game : MonoBehaviour
         }
     }
 
-    // Returns the player with the most points once the game is over
-    private Player DetermineGameWinner()
+    // Returns the index (in the players list) of the player with the most points
+    private int DetermineGameWinner()
     {
-        Player top = players[0];
-        foreach (Player p in players)
+        int topIndex = 0;
+        for (int i = 1; i < players.Count; i++)
         {
-            if (p.points >= top.points)
+            if (players[i].points >= players[topIndex].points)
             {
-                top = p;
+                topIndex = i;
             }
         }
-        return top;
+        return topIndex;
     }
 }

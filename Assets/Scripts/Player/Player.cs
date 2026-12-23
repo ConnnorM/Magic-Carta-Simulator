@@ -14,8 +14,8 @@ public class Player
 
     public Player(int playerId, string playerName)
     {
-        this.id = playerId;
-        this.name = playerName;
+        id = playerId;
+        name = playerName;
         points = 0;
         streak = 0;
         // Create a new data collector and give it this player

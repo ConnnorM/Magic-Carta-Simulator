@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Cursor_P2
   m_EditorClassIdentifier: 
   handSprite: {fileID: 21300000, guid: e13f24dff8eb446b099232d2e7980bd3, type: 3}
+  hoverBorderSprite: {fileID: 21300000, guid: 5840e5fdf24444bbbb3f4705e7902ad9, type: 3}
   pointerLoc: {x: 0.7, y: 0.7}
   labelOnRight: 0
   labelColor: {r: 1, g: 1, b: 1, a: 1}
-  gradientTop: {r: 0.02745098, g: 0.59607846, b: 0, a: 1}
-  gradientBot: {r: 0.6784314, g: 0.7372549, b: 0.46666667, a: 1}
+  gradientTop: {r: 0.30588236, g: 0.54901963, b: 0.98823535, a: 1}
+  gradientBot: {r: 0.5372549, g: 0.79215693, b: 0.854902, a: 1}

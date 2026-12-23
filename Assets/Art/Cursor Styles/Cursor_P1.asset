@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Cursor_P1
   m_EditorClassIdentifier: 
   handSprite: {fileID: 21300000, guid: 4438de2b744634361b16d982bb7aa102, type: 3}
+  hoverBorderSprite: {fileID: 21300000, guid: 394ce15146f3d4db9a1bb1f9936853d7, type: 3}
   pointerLoc: {x: 0.3, y: 0.7}
   labelOnRight: 1
   labelColor: {r: 1, g: 0.8, b: 0.69411767, a: 1}

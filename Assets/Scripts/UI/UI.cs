@@ -23,6 +23,7 @@ public class UI : MonoBehaviour
     [SerializeField] private TMP_Text streakPointsText;
     [SerializeField] private TMP_Text nextPointsText;
     public CanvasGroup GameOverCG;
+    [SerializeField] private TMP_Text winnerText;
     public CanvasGroup NextPointsCG;
     public CanvasGroup QuitMenuCG;
     public CanvasGroup BlackoutCG;
@@ -137,10 +138,11 @@ public class UI : MonoBehaviour
         cg.alpha = to;
     }
 
-    public void ShowGameOverCG()
+    public void ShowGameOverCG(string winnerName, CursorStyle winnerStyle)
     {
+        winnerText.text = winnerName + "\nWINS!";
+        winnerStyle.ApplyLabelColors(winnerText);
         GameOverCG.gameObject.SetActive(true);
-        
         CanvasGroupDisplayer.Show(GameOverCG);
     }
 
@@ -148,6 +150,7 @@ public class UI : MonoBehaviour
     {
         CanvasGroupDisplayer.Hide(GameOverCG);
         GameOverCG.gameObject.SetActive(false);
+        winnerText.text = "";
     }
 
     public void ShowQuitMenuCG()
