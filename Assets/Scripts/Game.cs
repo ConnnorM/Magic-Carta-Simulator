@@ -69,7 +69,7 @@ public class Game : MonoBehaviour
     private List<CardView> hoveredViews = new List<CardView>();
     [SerializeField] private float penaltySeconds = 3f;
     [SerializeField] private BubbleSlot[] bubbleSlots;
-    [SerializeField] private List<PlayerBubble> playerBubbles = new List<PlayerBubble>();
+    private List<PlayerBubble> playerBubbles = new List<PlayerBubble>();
     
     // Lobby Stuff
     private List<PlayerSlot> playerSlots = new List<PlayerSlot>();
@@ -89,7 +89,7 @@ public class Game : MonoBehaviour
     
     // Points/winning stuff
     [SerializeField] private GameModes gameMode = GameModes.FirstToPoints;
-    [SerializeField] private int pointsToWin = 300;
+    private int pointsToWin = 300;
     private Player roundWinner = null;
     private int gameWinnerIndex = -1;
     
@@ -104,8 +104,8 @@ public class Game : MonoBehaviour
     void Start()
     {
         // Subscribe to quit menu and lobby events
-        yesOption.Chosen += OnQuitYes;
-        noOption.Chosen += OnQuitNo;
+        yesOption.Chosen += OnEndYes;
+        noOption.Chosen += OnEndNo;
         lobby.Finished += OnLobbyFinished;
         
         // Begin black, fade into whatever is next
@@ -184,6 +184,7 @@ public class Game : MonoBehaviour
         UI.HideGameplayCG();
         UI.HideResultCG();
         UI.HideGameOverCG();
+        UI.HideEndMenuCG();
     }
     
     public void OpenGameplay()
@@ -196,7 +197,7 @@ public class Game : MonoBehaviour
         UI.HideResultCG();
         UI.HideGameOverCG();
         menuOpen = false;
-        UI.HideQuitMenuCG();
+        UI.HideEndMenuCG();
 
         // Set up the round
         roundInProgress = false;
@@ -281,9 +282,9 @@ public class Game : MonoBehaviour
         UI.HideGameOverCG();
         
         // Show the quit menu
-        UI.QuitMenuCG.alpha = 0f;
-        UI.ShowQuitMenuCG();
-        yield return StartCoroutine(UI.FadeCG(0.2f, UI.QuitMenuCG, 0, 1));
+        UI.EndMenuCG.alpha = 0f;
+        UI.ShowEndMenuCG();
+        yield return StartCoroutine(UI.FadeCG(0.2f, UI.EndMenuCG, 0, 1));
         yield return new WaitForSeconds(0.5f);
         menuOpen = true;
         hoverEnabled = false;
@@ -458,6 +459,7 @@ public class Game : MonoBehaviour
         // Pointer selected the correct card
         if (view.Card == targetCard)
         {
+            SaveManager.Instance.RegisterEncounter();
             audioManager.PlaySoundEffect(Sfx.SelectCorrectCard);
             foreach (HoverOverlay playerOverlay in playerOverlays) playerOverlay.Hide();
             roundInProgress = false;
@@ -679,24 +681,48 @@ public class Game : MonoBehaviour
         noOption.SetHighlighted(noHover);
     }
 
-    private void OnQuitYes(MenuOption option)
+    // Play a new game, same setup/mode
+    private void OnEndYes(MenuOption option)
     {
-        menuOpen = false;
-        Cursor.visible = true;
-        #if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-        #else
-            Application.Quit();
-        #endif
-    }
-
-    private void OnQuitNo(MenuOption option)
-    {
+        audioManager.PlaySoundEffect(Sfx.BeginGame);
         if (isRestarting) return;
         menuOpen = false;
         yesOption.SetHighlighted(false);
         noOption.SetHighlighted(false);
         StartCoroutine(RestartGame());
+    }
+    
+    // Return to main settings
+    private void OnEndNo(MenuOption option)
+    {
+        if (isRestarting) return;                    // ignore a second click during the transition
+        menuOpen = false;
+        yesOption.SetHighlighted(false);
+        noOption.SetHighlighted(false);
+        StartCoroutine(ReturnToLobby());
+    }
+    
+    private IEnumerator ReturnToLobby()
+    {
+        isRestarting = true;
+        SetFrozenCursors(true);
+        audioManager.PlaySoundEffect(Sfx.BeginGame);
+
+        // Fade to black, with the music fading alongside
+        Coroutine fadeToBlack = StartCoroutine(UI.FadeCG(0.5f, UI.BlackoutCG, 0, 1));
+        Coroutine fadeOutMusic = audioManager.FadeOutMusic(1.0f);
+        yield return fadeToBlack;
+        yield return fadeOutMusic;
+
+        // While the screen is black: tear down the finished game and set up a fresh lobby
+        ClearGameState();
+        OpenSettings();
+        lobby.Open();                                              // must reset itself, see below
+        audioManager.PlayRandomMusic(lobby.LobbyMusicList);
+
+        yield return new WaitForSeconds(0.25f);
+        yield return StartCoroutine(UI.FadeInFromBlack(1f));
+        isRestarting = false;
     }
 
     private IEnumerator RestartGame()
@@ -711,7 +737,7 @@ public class Game : MonoBehaviour
         yield return fadeOutMusic;
         
         // Reset the board
-        UI.HideQuitMenuCG();
+        UI.HideEndMenuCG();
         foreach(Transform card in cardParent) Destroy(card.gameObject);
         foreach(Transform xMark in xMarkParent) Destroy(xMark.gameObject);
         for (int i = 0; i < hoveredViews.Count; i++)
@@ -737,6 +763,33 @@ public class Game : MonoBehaviour
         yield return new WaitForSeconds(1.5f);
         yield return StartCoroutine(UI.FadeCG(0.5f, UI.BlackoutCG, 1, 0));
         isRestarting = false;
+    }
+    
+    // Everything that belongs to the finished game. The per-player lists are parallel, so clear them together.
+    private void ClearGameState()
+    {
+        foreach (Transform card in cardParent) Destroy(card.gameObject);
+        foreach (Transform xMark in xMarkParent) Destroy(xMark.gameObject);
+        currentViews.Clear();
+
+        foreach (PlayerCursor c in cursors) Destroy(c.gameObject);
+        foreach (PlayerBubble b in playerBubbles) Destroy(b.gameObject);
+        foreach (HoverOverlay o in playerOverlays) Destroy(o.gameObject);
+        cursors.Clear();
+        playerBubbles.Clear();
+        playerOverlays.Clear();
+        hoveredViews.Clear();
+        hoverStamps.Clear();
+        players.Clear();   // so OpenGameplay builds players from the new lobby
+        hoverCounter = 0;
+
+        round = 0;
+        targetCard = null;
+        targetView = null;
+        roundWinner = null;
+        gameWinnerIndex = -1;
+        roundInProgress = false;
+        hoverEnabled = false;
     }
 
     // private ICursorInput CreateInputForPlayer()

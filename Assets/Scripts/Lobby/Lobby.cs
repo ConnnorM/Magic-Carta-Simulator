@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
@@ -24,6 +25,12 @@ public class Lobby : MonoBehaviour
 
     [SerializeField] private TMP_Text modeText;
     private GameModes gameMode = GameModes.FirstToPoints;
+    [SerializeField] private int pointsToWin = 300;
+
+    [SerializeField] private TMP_Text playTimeText;
+    [SerializeField] private TMP_Text encountersText;
+    private Coroutine playTimeRoutine;
+
 
     private void StartListeningForJoins()
     {
@@ -35,13 +42,21 @@ public class Lobby : MonoBehaviour
     private void OnDisable() => StopListeningForJoins();   // so a stale listener can't keep firing
     
     public event Action<LobbyResult> Finished;
-
+    
     public void Open()
     {
+        joinListener?.Dispose();                  // don't stack a second listener on the first
+        foreach (PlayerSlot s in slots)
+            if (s.LobbyCursor != null) Destroy(s.LobbyCursor.gameObject);   // normally already gone after FinalizeLobby
+        slots.Clear();                                             // otherwise old devices count as "already joined"
+
         isOpen = true;
         StartListeningForJoins();
-        RefreshBadges();
+        RefreshBadges();                            
         RefreshModeText();
+        encountersText.text = SaveManager.Instance.Data.encounters.ToString();
+        if (playTimeRoutine != null) StopCoroutine(playTimeRoutine);
+        playTimeRoutine = StartCoroutine(UpdatePlayTimeText());
     }
 
     public void Close()
@@ -79,14 +94,14 @@ public class Lobby : MonoBehaviour
         {
             Slots = slots.OrderBy(s => s.Id).ToList(),
             GameMode = gameMode,
-            PointsToWin = 300
+            PointsToWin = pointsToWin
         });
         
     }
 
     private void Update()
     {
-        if (!isOpen) return;      
+        if (!isOpen) return;
         UpdateLobby();
     }
     
@@ -136,7 +151,24 @@ public class Lobby : MonoBehaviour
                 RefreshModeText();
                 return;
             }
+            
+            if (UIHitTester.GetAt<QuitButton>(pos) != null)
+            {
+                QuitGame();
+                return;
+            }
         }
+    }
+    
+    public void QuitGame()
+    {
+        // Quit the game completely
+        // Cursor.visible = true;
+        #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+        #else
+            Application.Quit();
+        #endif
     }
 
     private void JoinLobby(ICursorInput input)
@@ -211,7 +243,7 @@ public class Lobby : MonoBehaviour
         switch (mode)
         {
             case GameModes.AllCards:      return "Mode: All Cards";
-            case GameModes.FirstToPoints: return "Mode: First to 300pts";
+            case GameModes.FirstToPoints: return "Mode: First to 300";
             default:                      return mode.ToString();
         }
     }
@@ -219,5 +251,14 @@ public class Lobby : MonoBehaviour
     private void RefreshModeText()
     {
         modeText.text = GetModeText(gameMode);
+    }
+    
+    private IEnumerator UpdatePlayTimeText()
+    {
+        while (isOpen)                                                   // stops by itself when FinalizeLobby sets isOpen = false
+        {
+            playTimeText.text = SaveManager.Instance.PlayTimeText();
+            yield return new WaitForSecondsRealtime(0.5f);                 // matches SaveManager, which counts unscaled time
+        }
     }
 }

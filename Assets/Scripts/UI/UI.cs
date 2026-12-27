@@ -25,7 +25,7 @@ public class UI : MonoBehaviour
     public CanvasGroup GameOverCG;
     [SerializeField] private TMP_Text winnerText;
     public CanvasGroup NextPointsCG;
-    public CanvasGroup QuitMenuCG;
+    public CanvasGroup EndMenuCG;
     public CanvasGroup BlackoutCG;
 
     public void ShowTitleScreenCG()
@@ -163,22 +163,28 @@ public class UI : MonoBehaviour
         winnerText.text = "";
     }
 
-    public void ShowQuitMenuCG()
+    public void ShowEndMenuCG()
     {
-        QuitMenuCG.gameObject.SetActive(true);
-        CanvasGroupDisplayer.Show(QuitMenuCG); 
+        EndMenuCG.gameObject.SetActive(true);
+        CanvasGroupDisplayer.Show(EndMenuCG); 
     }
 
-    public void HideQuitMenuCG()
+    public void HideEndMenuCG()
     {
-        QuitMenuCG.gameObject.SetActive(false);
-        CanvasGroupDisplayer.Hide(QuitMenuCG); 
+        EndMenuCG.gameObject.SetActive(false);
+        CanvasGroupDisplayer.Hide(EndMenuCG); 
     }
     
     public IEnumerator FadeInFromBlack(float duration)
     {
         yield return new WaitForSecondsRealtime(0.4f);
         yield return StartCoroutine(FadeCG(duration, BlackoutCG, 1, 0));
+    }
+    
+    public IEnumerator FadeToBlack(float duration)
+    {
+        yield return new WaitForSecondsRealtime(0.4f);
+        yield return StartCoroutine(FadeCG(duration, BlackoutCG, 0, 1));
     }
     // Update is called once per frame
     void Update()
