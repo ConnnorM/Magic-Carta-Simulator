@@ -57,6 +57,16 @@ public class UI : MonoBehaviour
     {
         CanvasGroupDisplayer.Hide(GameplayCG);
     }
+    
+    public void ShowBlackoutCG()
+    {
+        CanvasGroupDisplayer.Show(BlackoutCG);
+    }
+    
+    public void HideBlackoutCG()
+    {
+        CanvasGroupDisplayer.Hide(BlackoutCG);
+    }
 
     public void ShowQuote(string text)
     {
@@ -140,7 +150,7 @@ public class UI : MonoBehaviour
 
     public void ShowGameOverCG(string winnerName, CursorStyle winnerStyle)
     {
-        winnerText.text = winnerName + "\nWINS!";
+        winnerText.text = winnerName + "\nWins!";
         winnerStyle.ApplyLabelColors(winnerText);
         GameOverCG.gameObject.SetActive(true);
         CanvasGroupDisplayer.Show(GameOverCG);
@@ -165,6 +175,11 @@ public class UI : MonoBehaviour
         CanvasGroupDisplayer.Hide(QuitMenuCG); 
     }
     
+    public IEnumerator FadeInFromBlack(float duration)
+    {
+        yield return new WaitForSecondsRealtime(0.4f);
+        yield return StartCoroutine(FadeCG(duration, BlackoutCG, 1, 0));
+    }
     // Update is called once per frame
     void Update()
     {

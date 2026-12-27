@@ -10,6 +10,7 @@ public class CursorStyle : ScriptableObject
     public bool labelOnRight = true;
     // Coloring
     public Color labelColor = new Color32(255, 204, 177, 255);
+    public Color badgeColor = Color.white;
     public Color gradientTop = new Color32(243, 113, 78, 255);
     public Color gradientBot = new Color32(226, 190, 133, 255);
     

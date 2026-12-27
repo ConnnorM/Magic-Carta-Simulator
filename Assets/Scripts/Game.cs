@@ -19,6 +19,7 @@ public class Game : MonoBehaviour
     
     // Audio Stuff
     [SerializeField] private AudioManager audioManager;
+    [SerializeField] private AudioClip[] gameMusicList;
     
     private List<Vector2> cardPositions;
     private static int cardsOnBoard = 25;
@@ -102,19 +103,28 @@ public class Game : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        // Subscribe to quit menu events
+        // Subscribe to quit menu and lobby events
         yesOption.Chosen += OnQuitYes;
         noOption.Chosen += OnQuitNo;
-        // Title screen leads into lobby eventually
-        // OpenTitleScreen();
         lobby.Finished += OnLobbyFinished;
+        
+        // Begin black, fade into whatever is next
+        UI.ShowBlackoutCG();
+        UI.BlackoutCG.alpha = 1f;
+        // OpenTitleScreen();
+        audioManager.PlayRandomMusic(lobby.LobbyMusicList);
         // Lobby/settings lead into gameplay
         lobby.Open();
         OpenSettings();
+        
+        StartCoroutine(UI.FadeInFromBlack(1f)); 
+        
     }
 
     void Awake()
     {
+        // trying to fix fullscreen not being fullscreen
+        Screen.SetResolution(Screen.currentResolution.width, Screen.currentResolution.height, FullScreenMode.FullScreenWindow);
         // Trying to fix some lag and crashing
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = 60;
@@ -150,9 +160,9 @@ public class Game : MonoBehaviour
         }
         
         // TESTING MULTIPLE PLAYERS: move everyone to same cards w/ y
-        if (Keyboard.current != null && Keyboard.current.yKey.isPressed && currentViews.Count > 1)
-            for (int i = 0; i < players.Count; i++)
-                SetHover(i, currentViews[i < 3 ? 0 : 1]);
+        // if (Keyboard.current != null && Keyboard.current.yKey.isPressed && currentViews.Count > 1)
+        //     for (int i = 0; i < players.Count; i++)
+        //         SetHover(i, currentViews[i < 3 ? 0 : 1]);
     }
 
     public void OpenTitleScreen()
@@ -170,6 +180,7 @@ public class Game : MonoBehaviour
         Cursor.visible = true;
         UI.HideTitleScreenCG();
         UI.ShowSettingsCG();
+        UI.SettingsCG.alpha = 1f;
         UI.HideGameplayCG();
         UI.HideResultCG();
         UI.HideGameOverCG();
@@ -245,7 +256,7 @@ public class Game : MonoBehaviour
     private IEnumerator StartGame()
     {
         // Load and start background music
-        if (!audioManager.IsMusicPlaying) audioManager.PlayRandomMusic();
+        if (!audioManager.IsMusicPlaying) audioManager.PlayRandomMusic(gameMusicList);
         // On the first round, do the Ready Go countdown
         yield return StartCoroutine(ShowReadyGo());
         
@@ -837,15 +848,34 @@ public class Game : MonoBehaviour
         return 1f - (float)covered / (samplesX * samplesY);
     }
     
-    private void OnLobbyFinished(List<PlayerSlot> joined)
+    private void OnLobbyFinished(LobbyResult result)
     {
-        playerSlots = joined;                       // the list the lobby filled in
-        
-        // TESTING MULTIPLE PLAYERS:
-        while (playerSlots.Count < 4)
-            playerSlots.Add(new PlayerSlot(playerSlots.Count + 1, "Test" + (playerSlots.Count + 1), new KeyboardInput(Keyboard.current)));
+        StartCoroutine(LobbyToGameplay(result));
+    }
+    
+    private IEnumerator LobbyToGameplay(LobbyResult result)
+    {
+        playerSlots = result.Slots;
+        gameMode = result.GameMode;
+        pointsToWin = result.PointsToWin;
 
-        OpenGameplay();                       // AddPlayer builds the real players from it
+        // TESTING MULTIPLE PLAYERS:
+        // while (playerSlots.Count < 4)
+        //     playerSlots.Add(new PlayerSlot(playerSlots.Count + 1, "Test" + (playerSlots.Count + 1), new KeyboardInput(Keyboard.current)));
+
+        // Fade to black and fade out the lobby music before opening gameplay
+        Coroutine fadeToBlack = StartCoroutine(UI.FadeCG(0.5f, UI.BlackoutCG, 0, 1));
+        Coroutine fadeOutMusic = audioManager.FadeOutMusic(1.0f);
+        yield return fadeToBlack; // Just wait for blackout, music can continue fading into the 'loading screen'
+        yield return fadeOutMusic;
+        
+        UI.HideSettingsCG();
+
+        yield return new WaitForSeconds(1f);
+        OpenGameplay();
+        
+        yield return new WaitForSeconds(0.5f);
+        yield return StartCoroutine(UI.FadeCG(0.5f, UI.BlackoutCG, 1, 0));
     }
 
     private bool IsGameOver()

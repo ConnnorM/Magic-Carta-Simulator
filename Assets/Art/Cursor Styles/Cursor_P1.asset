@@ -17,5 +17,6 @@ MonoBehaviour:
   pointerLoc: {x: 0.3, y: 0.7}
   labelOnRight: 1
   labelColor: {r: 1, g: 0.8, b: 0.69411767, a: 1}
+  badgeColor: {r: 0.93725497, g: 0.48235297, b: 0.40000004, a: 1}
   gradientTop: {r: 0.9529412, g: 0.44313726, b: 0.30588236, a: 1}
   gradientBot: {r: 0.8862745, g: 0.74509805, b: 0.52156866, a: 1}

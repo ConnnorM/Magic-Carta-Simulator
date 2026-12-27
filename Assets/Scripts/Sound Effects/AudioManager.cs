@@ -5,7 +5,6 @@ using UnityEngine;
 public class AudioManager : MonoBehaviour
 {
     [SerializeField] private AudioSource musicPlayer;
-    [SerializeField] private AudioClip[] musicList;
     [SerializeField] private AudioSource sfxPlayer;
     [SerializeField] private AudioSource voicePlayer;
     [SerializeField] private SoundEffectsBank soundEffectsBank;
@@ -24,7 +23,7 @@ public class AudioManager : MonoBehaviour
     }
 
     // Selects a random BGM song and plays it
-    public void PlayRandomMusic()
+    public void PlayRandomMusic(AudioClip[] musicList)
     {
         // If music fade is happening, stop it
         if (musicFade != null) { StopCoroutine(musicFade); musicFade = null; }
@@ -41,6 +40,26 @@ public class AudioManager : MonoBehaviour
         musicPlayer.clip = chosen;
         // Scale from the source's base volume, so the quiet override doesn't change the others
         musicPlayer.volume = baseMusicVolume * GetTrackVolumeScale(chosen);
+        musicPlayer.Play();
+    }
+
+    public void PlaySong(AudioClip song)
+    {
+        // If music fade is happening, stop it
+        if (musicFade != null) { StopCoroutine(musicFade); musicFade = null; }
+        // Restore volume
+        musicPlayer.volume = baseMusicVolume;
+        
+        if (song == null)                                   // would have caught this bug immediately
+        {
+            Debug.LogWarning("PlaySong called with no clip");
+            return;
+        }
+        
+        // Get the chosen song
+        musicPlayer.clip = song;
+        // Scale from the source's base volume, so the quiet override doesn't change the others
+        musicPlayer.volume = baseMusicVolume * GetTrackVolumeScale(song);
         musicPlayer.Play();
     }
     

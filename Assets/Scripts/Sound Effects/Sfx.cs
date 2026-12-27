@@ -3,5 +3,7 @@ public enum Sfx
 {
     SelectCorrectCard = 0,
     SelectIncorrectCard = 1,
-    YouWin = 2
+    YouWin = 2,
+    BeginGame = 3,
+    MenuPing = 4
 }
