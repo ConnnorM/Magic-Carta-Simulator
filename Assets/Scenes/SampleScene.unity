@@ -2859,6 +2859,7 @@ MonoBehaviour:
   cardParent: {fileID: 1317055995}
   deckDefinitions:
   - {fileID: 11400000, guid: 6c2ef03a7bf64415895a3d6dfdf8a3ba, type: 2}
+  - {fileID: 11400000, guid: 8881f5be146e84d58974ad8fd969a4cf, type: 2}
   c2cSpacingScalar: 2
   xBoundScalar: 0.68
   yBoundScalar: 0.6

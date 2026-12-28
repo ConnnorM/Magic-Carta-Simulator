@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Bonus Cards
   m_EditorClassIdentifier: 
   deckName: Bonus Cards
-  deckTag: BC
-  cardsCSV: {fileID: 0}
+  deckTag: Bonus
+  cardsCSV: {fileID: 4900000, guid: bfc23c5b13524419283d889441daab89, type: 3}
   artList:
   - {fileID: 21300000, guid: f5dbf56582353426e82688c8cba642d3, type: 3}
   voice1List:

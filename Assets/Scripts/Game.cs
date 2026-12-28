@@ -242,7 +242,18 @@ public class Game : MonoBehaviour
         DataLogger.StartNewSession();
         
         // Create a deck
-        deck = new Deck(DeckLoader.LoadDeck(deckDefinitions[0]));
+        if (deckType == DeckTypes.Bonus)
+        {
+            // LoadDeck needs no changes, it just gets called once per deck
+            List<Card> pool = DeckLoader.LoadDeck(deckDefinitions[0]);
+            pool.AddRange(DeckLoader.LoadDeck(deckDefinitions[1]));
+            deck = new Deck(pool);
+        }
+        else
+        {
+            deck = new Deck(DeckLoader.LoadDeck(deckDefinitions[0]));
+        }
+        
         // Shuffle the deck
         deck.Shuffle();
         // Get the cards for the board
@@ -325,6 +336,8 @@ public class Game : MonoBehaviour
 
         // Don't progress the round until the round has finished (targetCard was selected)
         yield return new WaitUntil(() => !roundInProgress);
+        // Right when round finishes, disable cursor movement
+        SetFrozenCursors(true);
         
         // Wait till the Correct card sound effect has stopped
         yield return null;
@@ -346,8 +359,7 @@ public class Game : MonoBehaviour
         // Fade in the full result: card image, text1 + text2, play voice2 and don't move on till voice2 finishes
         UI.ResultCG.alpha = 0f;
         UI.ShowResultCG(targetCard, ScoreManager.GetBasePoints(round + 1), ScoreManager.GetStreakPoints(round + 1, roundWinner.streak));
-        // Start the cursor fade-out first and disable them
-        SetFrozenCursors(true);
+        // Start the cursor fade-out first
         StartCoroutine(FadeCursors(1, 0, 0.2f));
         yield return StartCoroutine(UI.FadeCG(0.2f, UI.ResultCG, 0, 1));
         // Play voice2
