@@ -27,6 +27,9 @@ public class Lobby : MonoBehaviour
     private GameModes gameMode = GameModes.FirstToPoints;
     [SerializeField] private int pointsToWin = 300;
 
+    [SerializeField] private TMP_Text deckTypeText;
+    private DeckTypes deckType = DeckTypes.Standard;
+
     [SerializeField] private TMP_Text playTimeText;
     [SerializeField] private TMP_Text encountersText;
     private Coroutine playTimeRoutine;
@@ -54,6 +57,7 @@ public class Lobby : MonoBehaviour
         StartListeningForJoins();
         RefreshBadges();                            
         RefreshModeText();
+        RefreshDeckTypeText();
         encountersText.text = SaveManager.Instance.Data.encounters.ToString();
         if (playTimeRoutine != null) StopCoroutine(playTimeRoutine);
         playTimeRoutine = StartCoroutine(UpdatePlayTimeText());
@@ -94,7 +98,8 @@ public class Lobby : MonoBehaviour
         {
             Slots = slots.OrderBy(s => s.Id).ToList(),
             GameMode = gameMode,
-            PointsToWin = pointsToWin
+            PointsToWin = pointsToWin,
+            Deck = deckType
         });
         
     }
@@ -136,14 +141,14 @@ public class Lobby : MonoBehaviour
                 continue;
             }
 
-            if (UIHitTester.GetAt<LobbyStartButton>(pos) != null)
+            else if (UIHitTester.GetAt<LobbyStartButton>(pos) != null)
             {
                 audioManager.PlaySoundEffect(Sfx.BeginGame);
                 FinalizeLobby();
                 return;
             }
             
-            if (UIHitTester.GetAt<ModeButton>(pos) != null)
+            else if (UIHitTester.GetAt<ModeButton>(pos) != null)
             {
                 audioManager.PlaySoundEffect(Sfx.MenuPing);
                 if (gameMode == GameModes.FirstToPoints) gameMode = GameModes.AllCards;
@@ -152,7 +157,17 @@ public class Lobby : MonoBehaviour
                 return;
             }
             
-            if (UIHitTester.GetAt<QuitButton>(pos) != null)
+            else if (UIHitTester.GetAt<DeckType>(pos) != null)
+            {
+                String temp = deckTypeText.text;
+                audioManager.PlaySoundEffect(Sfx.MenuPing);
+                if (deckType == DeckTypes.Standard) deckType = DeckTypes.Bonus;
+                else deckType = DeckTypes.Standard;
+                RefreshDeckTypeText();
+                return;
+            }
+            
+            else if (UIHitTester.GetAt<QuitButton>(pos) != null)
             {
                 QuitGame();
                 return;
@@ -247,10 +262,24 @@ public class Lobby : MonoBehaviour
             default:                      return mode.ToString();
         }
     }
+    
+    private string GetDeckTypeText(DeckTypes type)
+    {
+        switch (type)
+        {
+            case DeckTypes.Bonus: return "Bonus Cards";
+            default:              return "Standard Deck";
+        }
+    }
 
     private void RefreshModeText()
     {
         modeText.text = GetModeText(gameMode);
+    }
+
+    private void RefreshDeckTypeText()
+    {
+        deckTypeText.text = GetDeckTypeText(deckType);
     }
     
     private IEnumerator UpdatePlayTimeText()

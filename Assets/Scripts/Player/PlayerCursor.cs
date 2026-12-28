@@ -14,6 +14,11 @@ public class PlayerCursor : MonoBehaviour
     [SerializeField] private CursorStyle[] cursorStyles; // P1, 2, 3, 4
     public CursorStyle Style { get; private set; }
     
+    // Trajectory memory
+    private struct PosSample { public float time; public Vector2 pos; }
+    private readonly Queue<PosSample> history = new Queue<PosSample>();
+    private const float HistorySeconds = 0.3f;
+    
     // A public getter for cg
     public CanvasGroup CG => cg;
     private RectTransform rt;
@@ -161,6 +166,7 @@ public class PlayerCursor : MonoBehaviour
     public void GoToStartPosition(Vector2 startPosition)
     {
         rt.anchoredPosition = startPosition;
+        history.Clear();
     }
 
     public void ApplyStyle(CursorStyle style)
@@ -178,4 +184,18 @@ public class PlayerCursor : MonoBehaviour
         rt.anchoredPosition = new Vector2(Mathf.Abs(rt.anchoredPosition.x) * side, rt.anchoredPosition.y);
     }
     
+    private void LateUpdate() 
+    {
+        history.Enqueue(new PosSample { time = Time.time, pos = AnchoredPosition });
+        while (history.Count > 0 && Time.time - history.Peek().time > HistorySeconds)
+            history.Dequeue();                    // drop samples that are too old
+    }
+    
+    public Vector2 GetRecentMovement(float window)
+    {
+        foreach (PosSample s in history)                   // the queue is read oldest first
+            if (Time.time - s.time <= window)
+                return AnchoredPosition - s.pos;           // from the oldest sample inside the window to now
+        return Vector2.zero;
+    }
 }

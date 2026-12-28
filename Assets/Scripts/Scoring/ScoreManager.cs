@@ -45,7 +45,7 @@ public static class ScoreManager
             // For the final bonus points, we multiply the multiplier times the base points for the given round
             double multiplier = System.Math.Pow(1.3, streak - 1) - 1.0;
             // Adding the tiny epsilon stops floating point errors from converting 6.0 into 5.9999 or whatever
-            return (int)System.Math.Floor(GetBasePoints(round) * multiplier + 1e-6);
+            return Mathf.Min(100, (int)System.Math.Floor(GetBasePoints(round) * multiplier + 1e-6));
         }
 
         public static int GetTotalPoints(int round, int streak)

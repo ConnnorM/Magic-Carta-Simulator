@@ -89,6 +89,7 @@ public class Game : MonoBehaviour
     
     // Points/winning stuff
     [SerializeField] private GameModes gameMode = GameModes.FirstToPoints;
+    private DeckTypes deckType = DeckTypes.Standard;
     private int pointsToWin = 300;
     private Player roundWinner = null;
     private int gameWinnerIndex = -1;
@@ -98,6 +99,13 @@ public class Game : MonoBehaviour
     [SerializeField] private MenuOption noOption;
     private bool menuOpen = false;
     private bool isRestarting = false;
+    
+    // Slide animation stuff
+    [Header("Correct Card Animation")]
+    [SerializeField] private float slideDistance = 60f;      // canvas units
+    [SerializeField] private float turnDegrees = 30f;
+    [SerializeField] private float slideDuration = 1f;
+    [SerializeField] private float stationaryThreshold = 5f; // moved less than this in 0.15 s counts as not moving
     
     
     // Start is called before the first frame update
@@ -445,7 +453,7 @@ public class Game : MonoBehaviour
                 DataLogger.Num(boardRect.rect.height)
             });
         }
-        DataLogger.AppendRows(DataLogger.BoardFileName, DataLogger.BoardHeader, rows);
+        // DataLogger.AppendRows(DataLogger.BoardFileName, DataLogger.BoardHeader, rows);
     }
 
     // OnCardClicked, but for all input devices
@@ -467,6 +475,10 @@ public class Game : MonoBehaviour
             // Set the round winner and handle data collection + scoring
             roundWinner = player;
             roundWinner.DataCollector.OnFoundTarget(cursors[players.IndexOf(roundWinner)].AnchoredPosition);
+            // Play slide animation
+            Vector2 move = cursors[players.IndexOf(player)].GetRecentMovement(0.15f);
+            if (move.magnitude >= stationaryThreshold)               // stationary cursor: no animation at all
+                view.PlayCorrectAnimation(move.normalized * slideDistance, turnDegrees, slideDuration);
             // reset other's streaks
             roundWinner.IncreaseStreak();
             foreach (Player p in players)
@@ -911,6 +923,7 @@ public class Game : MonoBehaviour
         playerSlots = result.Slots;
         gameMode = result.GameMode;
         pointsToWin = result.PointsToWin;
+        deckType = result.Deck;
 
         // TESTING MULTIPLE PLAYERS:
         // while (playerSlots.Count < 4)

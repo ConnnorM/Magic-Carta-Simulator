@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -78,5 +79,28 @@ public class CardView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandle
     public void OnPointerExit(PointerEventData eventData)
     {
         HoverExited?.Invoke(this);
+    }
+    
+    public void PlayCorrectAnimation(Vector2 slide, float degreesClockwise, float duration)
+    {
+        StartCoroutine(SlideAndTurn(slide, degreesClockwise, duration));
+    }
+
+    private IEnumerator SlideAndTurn(Vector2 slide, float degreesClockwise, float duration)
+    {
+        RectTransform rt = (RectTransform)transform;
+        Vector2 startPos = rt.anchoredPosition;
+        float startZ = rt.localEulerAngles.z;
+
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / duration);                            // eases in and out, 0 to 1
+            rt.anchoredPosition = startPos + slide * k;
+            rt.localEulerAngles = new Vector3(0f, 0f, startZ - degreesClockwise * k);    // negative Z is clockwise in Unity
+            yield return null;
+        }
+
+        rt.anchoredPosition = startPos + slide;                                          // land exactly on the end values
+        rt.localEulerAngles = new Vector3(0f, 0f, startZ - degreesClockwise);
     }
 }
