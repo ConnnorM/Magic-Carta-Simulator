@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d1f020532ca4503b682fdded09c0677, type: 3}
+  m_Name: Bonus Cards
+  m_EditorClassIdentifier: 
+  deckName: Bonus Cards
+  deckTag: BC
+  cardsCSV: {fileID: 0}
+  artList:
+  - {fileID: 21300000, guid: f5dbf56582353426e82688c8cba642d3, type: 3}
+  voice1List:
+  - {fileID: 8300000, guid: f4312e8d356234069aa960fbffd58a29, type: 3}
+  voice2List:
+  - {fileID: 8300000, guid: bb45d78cdb1fc4d09882549b6574198e, type: 3}

@@ -109,7 +109,7 @@ public class Game : MonoBehaviour
     
     
     // Start is called before the first frame update
-    void Start()
+    IEnumerator Start()
     {
         // Subscribe to quit menu and lobby events
         yesOption.Chosen += OnEndYes;
@@ -121,6 +121,7 @@ public class Game : MonoBehaviour
         UI.BlackoutCG.alpha = 1f;
         // OpenTitleScreen();
         audioManager.PlayRandomMusic(lobby.LobbyMusicList);
+        yield return new WaitForSeconds(1.5f); // Hold for music!
         // Lobby/settings lead into gameplay
         lobby.Open();
         OpenSettings();
@@ -369,7 +370,7 @@ public class Game : MonoBehaviour
         // In the meantime, write the data to our CSV
         foreach (Player p in players)
         {
-            p.DataCollector.WriteRow();
+            // p.DataCollector.WriteRow();
         }
         yield return new WaitForSeconds(2.5f);
         
@@ -474,7 +475,7 @@ public class Game : MonoBehaviour
             hoverEnabled = false;
             // Set the round winner and handle data collection + scoring
             roundWinner = player;
-            roundWinner.DataCollector.OnFoundTarget(cursors[players.IndexOf(roundWinner)].AnchoredPosition);
+            // roundWinner.DataCollector.OnFoundTarget(cursors[players.IndexOf(roundWinner)].AnchoredPosition);
             // Play slide animation
             Vector2 move = cursors[players.IndexOf(player)].GetRecentMovement(0.15f);
             if (move.magnitude >= stationaryThreshold)               // stationary cursor: no animation at all
@@ -509,7 +510,7 @@ public class Game : MonoBehaviour
                 Destroy(xMark.gameObject, penaltySeconds);
             }
             // Record the incorrect guess
-            player.DataCollector.RecordWrongGuess(view.Card, cursors[players.IndexOf(player)].AnchoredPosition);
+            // player.DataCollector.RecordWrongGuess(view.Card, cursors[players.IndexOf(player)].AnchoredPosition);
             // Freeze the cursor for some time and animate the jiggle
             cursors[players.IndexOf(player)].StartPenalty(penaltySeconds);
         }
