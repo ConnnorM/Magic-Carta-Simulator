@@ -18,6 +18,6 @@ MonoBehaviour:
   artList:
   - {fileID: 21300000, guid: f5dbf56582353426e82688c8cba642d3, type: 3}
   voice1List:
-  - {fileID: 8300000, guid: f4312e8d356234069aa960fbffd58a29, type: 3}
+  - {fileID: 8300000, guid: b95c6cac3dad3434a9b74a3988a73aad, type: 3}
   voice2List:
-  - {fileID: 8300000, guid: bb45d78cdb1fc4d09882549b6574198e, type: 3}
+  - {fileID: 8300000, guid: 269c44fe930584175810c474a56de4f6, type: 3}

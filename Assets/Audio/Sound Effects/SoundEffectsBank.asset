@@ -33,3 +33,7 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: c1da41eeb3ab94c069c607a49121b2bb, type: 3}
     volume: 0.5
+  - id: 5
+    clips:
+    - {fileID: 8300000, guid: 664330f17e84b436a8e9f2ded5ffae68, type: 3}
+    volume: 1

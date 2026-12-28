@@ -256,11 +256,22 @@ public class Game : MonoBehaviour
         
         // Shuffle the deck
         deck.Shuffle();
+        // TESTING: manually put a given card as the first card. See below for extra line to comment/uncomment
+        // 91 = Lailah
+        // int forcedTargetIndex = deck.CardsList.FindIndex(c => c.id == 91);
+        // if (forcedTargetIndex > 0)   // -1 means not found, 0 means she's already first
+        // {
+        //     // Tuple swap
+        //     (deck.CardsList[0], deck.CardsList[forcedTargetIndex]) = (deck.CardsList[forcedTargetIndex], deck.CardsList[0]);
+        // }
+        
         // Get the cards for the board
         board = deck.SelectBoard(cardsOnBoard);
         // Select the order of target cards
         targetIndices.Clear();
         for (int i = 0; i < board.Count; i++) targetIndices.Add(i);
+        
+        // TESTING: Also, comment this out so first card is first target, too
         targetIndices = Deck.ShuffleIndices(targetIndices);
         
         // Generate card positions and spawn cards
@@ -336,8 +347,6 @@ public class Game : MonoBehaviour
 
         // Don't progress the round until the round has finished (targetCard was selected)
         yield return new WaitUntil(() => !roundInProgress);
-        // Right when round finishes, disable cursor movement
-        SetFrozenCursors(true);
         
         // Wait till the Correct card sound effect has stopped
         yield return null;
@@ -356,12 +365,22 @@ public class Game : MonoBehaviour
         // Remove any X markers left on the screen immediately
         foreach (Transform xMarker in xMarkParent) Destroy(xMarker.gameObject);
         
+        // Freeze cursors
+        SetFrozenCursors(true);
+        
         // Fade in the full result: card image, text1 + text2, play voice2 and don't move on till voice2 finishes
         UI.ResultCG.alpha = 0f;
         UI.ShowResultCG(targetCard, ScoreManager.GetBasePoints(round + 1), ScoreManager.GetStreakPoints(round + 1, roundWinner.streak));
         // Start the cursor fade-out first
         StartCoroutine(FadeCursors(1, 0, 0.2f));
         yield return StartCoroutine(UI.FadeCG(0.2f, UI.ResultCG, 0, 1));
+        
+        // Play correct jingle if it's a bonus card
+        if (targetCard.deckTag == "Bonus")
+        {
+            audioManager.PlaySoundEffect(Sfx.ResultJingle);
+            yield return new WaitForSeconds(0.5f);
+        }
         // Play voice2
         audioManager.PlayVoice(targetCard.voice2);
         

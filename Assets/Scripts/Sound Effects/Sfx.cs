@@ -5,5 +5,6 @@ public enum Sfx
     SelectIncorrectCard = 1,
     YouWin = 2,
     BeginGame = 3,
-    MenuPing = 4
+    MenuPing = 4,
+    ResultJingle = 5
 }
