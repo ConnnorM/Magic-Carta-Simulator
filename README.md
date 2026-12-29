@@ -18,6 +18,13 @@ In this repository are the files needed to run the Unity project for the Magic C
   - [If you need to remove background music, use this](https://vocalremover.org/) then use OBS to capture the sound when it lets you do a free preview of the sound (gotta pay to download).
 - In the Game objects serialized fields, the last one lets you pick the ID of a card to force it to be the first target. Use this to test. You can change individual voice volumes in the audio manager object
 
+## Notes for Future Adjustments
+- Pikachu a bit too loud
+- Songs can be cut a bit shorter so there's less quiet time on each loop
+- Melia art doesn't look great, too grainy and art style is wonky. Find a new image
+- Add a pause/resume and quit mid-game menu
+
+
 ## Quick Resources:
 - [What is Karuta and How Do You Play It?](https://en.wikipedia.org/wiki/Karuta)
 - [All official Magic Carta cards + Quotes from the Wiki](https://aselia.fandom.com/wiki/ToG_-_Magic_Carta)
