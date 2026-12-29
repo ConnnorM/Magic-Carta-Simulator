@@ -1,4 +1,4 @@
-# Magic Carta Simulation: Players with Imperfect Recall
+# Magic Carta Simulation
 ## Description: 
 This project contains 3 parts:
 1. A replica of Magic Carta from Tales of Graces f (based on the card game, Karuta: [Karuta Wikipedia Page](https://en.wikipedia.org/wiki/Karuta))
@@ -7,13 +7,16 @@ This project contains 3 parts:
 In this repository are the files needed to run the Unity project for the Magic Carta simulation. Presentation files, data analysis, and the prediction model will be uploaded at a future date.
 
 ## Adding Custom Cards
-- Update the Google Sheet that stores all card data
-- Download as CSV, then change the name to match the existing file in Assets/Deck_TSVs
-- Change the extension manually from CSV to TSV and accept the change
+- Update the [Google Sheet](https://docs.google.com/spreadsheets/d/1SYuCKL70H6rxY87ky-o2R92arbISBCX11_9KfBONd4U/edit?gid=1739546021#gid=1739546021) that stores all card data
+- Download as TSV, then change the name to match the existing file in Assets/Deck_TSVs
+- Change the extension manually from TSV to CSV and accept the change
 - Upload the art, voice1, and voice2 files into the Bonus Cards folders in Art and Audio
-- In Assets/Decks/Bonus Cards, make sure the CSV is still wired up and add the new art/voices to their respective lists
-- In Game.cs, search for the two TESTING lines that let you choose which card is the first target to test everything
-- INCLUDE INSTRUCTIONS FOR CHANGING VOICE AUDIO LEVELS HERE
+  - Use photopea with the Blank Card file to create the art easily. Open the art, remove background, copy and paste the layer into the Blank Card file, rearrange, make sure to use rectangle select to delete pixels in the outer border of the card.
+- In Assets/Decks/Bonus Cards, make sure the CSV is still wired up and add the new art/voices to their respective lists  
+  - Making New Voices: Use OBS with an audio capture to get stuff from youtube or whatever.
+  - [Convert from mov to wav here](https://www.freeconvert.com/mov-to-wav/download).
+  - [If you need to remove background music, use this](https://vocalremover.org/) then use OBS to capture the sound when it lets you do a free preview of the sound (gotta pay to download).
+- In the Game objects serialized fields, the last one lets you pick the ID of a card to force it to be the first target. Use this to test. You can change individual voice volumes in the audio manager object
 
 ## Quick Resources:
 - [What is Karuta and How Do You Play It?](https://en.wikipedia.org/wiki/Karuta)
