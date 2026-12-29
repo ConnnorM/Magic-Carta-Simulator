@@ -9,6 +9,8 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioSource voicePlayer;
     [SerializeField] private SoundEffectsBank soundEffectsBank;
     [SerializeField] private MusicVolumeOverride[] musicVolumeOverrides;
+    [SerializeField] private VoiceVolumeOverride[] voiceVolumeOverrides;
+    private float baseVoiceVolume;
     private float baseMusicVolume;
     private Coroutine musicFade;
     
@@ -20,6 +22,7 @@ public class AudioManager : MonoBehaviour
     public void Awake()
     {
         baseMusicVolume = musicPlayer.volume;
+        baseVoiceVolume = voicePlayer.volume;
     }
 
     // Selects a random BGM song and plays it
@@ -75,10 +78,11 @@ public class AudioManager : MonoBehaviour
         // If voice line is missing, do nothing
         if (!voice)
         {
-            Debug.LogWarning($"Voice clip is missing: {voice.name}");
+            Debug.LogWarning("PlayVoice called with no clip");
             return;
         }
         voicePlayer.clip = voice;
+        voicePlayer.volume = Mathf.Clamp01(baseVoiceVolume * GetVoiceVolumeScale(voice));
         voicePlayer.Play();
     }
 
@@ -156,7 +160,19 @@ public class AudioManager : MonoBehaviour
         }
         return 1f;
     }
+    
+    // Returns the multiplier for this voice line, or 1 if it has no override
+    private float GetVoiceVolumeScale(AudioClip clip)
+    {
+        if (voiceVolumeOverrides == null) return 1f;
+        foreach (VoiceVolumeOverride entry in voiceVolumeOverrides)
+        {
+            if (entry.clip == clip) return entry.volume;
+        }
+        return 1f;
+    }
 }
+
 
 // Allows you to set volumes for individual songs as needed
 [System.Serializable]
@@ -164,4 +180,12 @@ public class MusicVolumeOverride
 {
     public AudioClip clip;
     [Range(0f, 1f)] public float volume = 0.5f;   // multiplies the music source's volume
+}
+
+// Allows you to set volumes for individual voices as needed
+[System.Serializable]
+public class VoiceVolumeOverride
+{
+    public AudioClip clip;
+    [Range(0f, 2f)] public float volume = 0.7f;   // multiplies the music source's volume
 }
