@@ -107,6 +107,9 @@ public class Game : MonoBehaviour
     [SerializeField] private float slideDuration = 1f;
     [SerializeField] private float stationaryThreshold = 5f; // moved less than this in 0.15 s counts as not moving
     
+    // Testing Stuff
+    [SerializeField] private int testingTargetId = 91;
+    
     
     // Start is called before the first frame update
     IEnumerator Start()
@@ -256,23 +259,30 @@ public class Game : MonoBehaviour
         
         // Shuffle the deck
         deck.Shuffle();
+        
         // TESTING: manually put a given card as the first card. See below for extra line to comment/uncomment
         // 91 = Lailah
-        // int forcedTargetIndex = deck.CardsList.FindIndex(c => c.id == 91);
-        // if (forcedTargetIndex > 0)   // -1 means not found, 0 means she's already first
-        // {
-        //     // Tuple swap
-        //     (deck.CardsList[0], deck.CardsList[forcedTargetIndex]) = (deck.CardsList[forcedTargetIndex], deck.CardsList[0]);
-        // }
+        // If we're in testing mode (not -1), then do the swap
+        if (testingTargetId != -1)
+        {
+            int forcedTargetIndex = deck.CardsList.FindIndex(c => c.id == testingTargetId);
+            if (forcedTargetIndex > 0)   // -1 means not found, 0 means she's already first
+            {
+                // Tuple swap
+                (deck.CardsList[0], deck.CardsList[forcedTargetIndex]) = (deck.CardsList[forcedTargetIndex], deck.CardsList[0]);
+            }
+        }
+        else
+        {
+            // Not testing, so shuffle the indices of the target cards
+            targetIndices = Deck.ShuffleIndices(targetIndices);
+        }
         
-        // Get the cards for the board
+        // Get the 25 cards for the board from the shuffled deck
         board = deck.SelectBoard(cardsOnBoard);
-        // Select the order of target cards
+        // Select the order of target cards from that subsection
         targetIndices.Clear();
         for (int i = 0; i < board.Count; i++) targetIndices.Add(i);
-        
-        // TESTING: Also, comment this out so first card is first target, too
-        targetIndices = Deck.ShuffleIndices(targetIndices);
         
         // Generate card positions and spawn cards
         ShowBoard();

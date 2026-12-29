@@ -16,8 +16,29 @@ MonoBehaviour:
   deckTag: Bonus
   cardsCSV: {fileID: 4900000, guid: bfc23c5b13524419283d889441daab89, type: 3}
   artList:
+  - {fileID: 21300000, guid: 51e46f7b8a1b64bfdb66a8934ce0330d, type: 3}
+  - {fileID: 21300000, guid: e354e8910c2dc4d119d5485ca51916ab, type: 3}
+  - {fileID: 21300000, guid: 0512fcb14a3b449978d4e40e1ee2bb4c, type: 3}
   - {fileID: 21300000, guid: f5dbf56582353426e82688c8cba642d3, type: 3}
+  - {fileID: 21300000, guid: ff9430cbea154407d9aa98c04c9480b8, type: 3}
+  - {fileID: 21300000, guid: f2054b33b3e314353bb60efdbfa055f6, type: 3}
+  - {fileID: 21300000, guid: 38cb27070e24541438a2a5d89a61bc45, type: 3}
+  - {fileID: 21300000, guid: d886e0d1f6e6c4bd38bef766edc609dc, type: 3}
   voice1List:
+  - {fileID: 8300000, guid: fd53f14ff2fed4bf19c5f2a34d7464ee, type: 3}
+  - {fileID: 8300000, guid: f251518af968b4557a5b9e03456331b1, type: 3}
+  - {fileID: 8300000, guid: 76be2b10c1a9f479c9dda42036b6a774, type: 3}
   - {fileID: 8300000, guid: b95c6cac3dad3434a9b74a3988a73aad, type: 3}
+  - {fileID: 8300000, guid: 752b7d02f23dd491da111885ff18f2c6, type: 3}
+  - {fileID: 8300000, guid: 64667c914ffba45e59f9790e7f9b339e, type: 3}
+  - {fileID: 8300000, guid: dc89cbcf8d8764d2fa5f9cdee1d41b02, type: 3}
+  - {fileID: 8300000, guid: 309650902b55a4bacb92eff818d5dc16, type: 3}
   voice2List:
+  - {fileID: 8300000, guid: 5dcc6c9f7a4f340dfbaf8b29d82a5cd9, type: 3}
+  - {fileID: 8300000, guid: de9fac223ecd642318e4c27cda1eaca8, type: 3}
+  - {fileID: 8300000, guid: 2c2d5660912aa45e887939b8e7085eff, type: 3}
   - {fileID: 8300000, guid: 269c44fe930584175810c474a56de4f6, type: 3}
+  - {fileID: 8300000, guid: c73f11c542ca94c0bbf9184a8e943eb8, type: 3}
+  - {fileID: 8300000, guid: ea9e58b46a2ad4c90b532c348072cf85, type: 3}
+  - {fileID: 8300000, guid: 9e6f43c70c8654b2db707ff71c26006f, type: 3}
+  - {fileID: 8300000, guid: 04fe0409b36d9469b96e97fa26e91a45, type: 3}

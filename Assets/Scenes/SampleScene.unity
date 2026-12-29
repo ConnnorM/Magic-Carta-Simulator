@@ -2897,6 +2897,7 @@ MonoBehaviour:
   turnDegrees: 30
   slideDuration: 1
   stationaryThreshold: 5
+  testingTargetId: -1
 --- !u!4 &809169126
 Transform:
   m_ObjectHideFlags: 0
